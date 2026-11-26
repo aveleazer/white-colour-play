@@ -36,6 +36,21 @@ import { Table } from "../../model/table"
 export const WHITE_VALUE = 0
 export const BEST_BREAK_KEY = "whitecolour.bestBreak"
 
+/** English ball names by snooker id (t() keys); 7 and up are reds. */
+const BALL_NAMES = [
+  "cue ball",
+  "yellow",
+  "green",
+  "brown",
+  "blue",
+  "pink",
+  "black",
+]
+
+function ballName(id: number): string {
+  return t(id >= BALL_NAMES.length ? "red" : BALL_NAMES[id])
+}
+
 function button(action: string, label: string): string {
   return `<button type="button" class="notification-btn" data-notification-action="${action}">${label}</button>`
 }
@@ -163,7 +178,13 @@ export class WhiteColour extends Snooker {
       (ball) => ball !== this.container.table.cueball
     )
     if (otherPots.length > 0) {
-      return this.foul(outcome, info, t("White declared, another ball potted"))
+      return this.foul(
+        outcome,
+        info,
+        t("Declared the white but potted {ball}", {
+          ball: otherPots.map((ball) => ballName(ball.id)).join(", "),
+        })
+      )
     }
     if (!info.whitePotted) {
       return this.nextVisit(
@@ -254,15 +275,16 @@ export class WhiteColour extends Snooker {
     this.endReason = reason
     this.endedByFoul = foul
     this.container.notifyLocal({
+      // A foul must read as one: FOUL heading and the foul icon.
       type: foul ? "Foul" : "Info",
-      title: t("Break over"),
+      title: foul ? t("FOUL") : t("Break over"),
       subtext: reason,
       matchScore: t("Break {break} · Whites {whites} · Best {best}", {
         break: breakScore,
         whites: this.whitesTaken,
         best,
       }),
-      icon: "⚪",
+      icon: foul ? undefined : "⚪",
     })
     this.visit++
     this.whitesTaken = 0

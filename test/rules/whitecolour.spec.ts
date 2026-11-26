@@ -278,6 +278,74 @@ describe("WhiteColour", () => {
     expect(table.balls[2].onTable()).to.be.true
   })
 
+  it("declared white, blue hit first and potted, cue ball on the table -> foul: no points for the blue, blue back on its spot, FOUL notice", () => {
+    bringToAimMode()
+    afterRed(1)
+    expect(rules.toggleWhite()).to.be.true
+    const notifySpy = jest.spyOn(container, "notifyLocal")
+    const blue = table.balls[4]
+    blue.state = State.InPocket
+    const next = rules.update([
+      Outcome.hit(table.cueball, 1),
+      Outcome.collision(table.cueball, blue, 1),
+      Outcome.pot(blue, 1),
+    ])
+    container.updateController(next)
+    expect(next).to.be.an.instanceof(Aim)
+    expect(rules.endedByFoul).to.be.true
+    expect(rules.tableTotal).to.equal(1)
+    expect(rules.currentBreak).to.equal(0)
+    expect(rules.whitesTaken).to.equal(0)
+    expect(blue.onTable()).to.be.true
+    const spot = Rack.snookerColourPositions()[3]
+    expect(blue.pos.x).to.be.closeTo(spot.x, R)
+    expect(blue.pos.y).to.be.closeTo(spot.y, R)
+    const data = notifySpy.mock.calls.at(-1)![0] as any
+    expect(data.type).to.equal("Foul")
+    expect(data.title).to.equal("FOUL")
+    expect(data.subtext).to.contain("Declared the white but potted blue")
+  })
+
+  it("declared white, blue potted for real on the table, cue ball stays -> foul, no points for the blue", () => {
+    bringToAimMode()
+    afterRed(1)
+    const blue = table.balls[4]
+    setupTableWithPot(blue)
+    expect(rules.toggleWhite()).to.be.true
+    table.cue.aim.angle = -Math.PI / 2
+    table.cue.aim.power = 0.3
+    table.cue.aim.pos.copy(table.balls[0].pos)
+    container.inputQueue.push(new Input(0.1, "SpaceUp"))
+    container.processEvents()
+    expect(container.controller).to.be.an.instanceof(PlayShot)
+    for (let i = 0; i < 40 && container.controller instanceof PlayShot; i++) {
+      container.advance(0.5)
+      container.processEvents()
+    }
+    expect(table.cueball.onTable()).to.be.true
+    expect(rules.endedByFoul).to.be.true
+    expect(rules.tableTotal).to.equal(1)
+    expect(rules.currentBreak).to.equal(0)
+    expect(blue.onTable()).to.be.true
+  })
+
+  it("declared white, red hit first and potted -> foul naming the red", () => {
+    bringToAimMode()
+    afterRed(1)
+    rules.toggleWhite()
+    const notifySpy = jest.spyOn(container, "notifyLocal")
+    table.balls[9].state = State.InPocket
+    rules.update([
+      Outcome.hit(table.cueball, 1),
+      Outcome.collision(table.cueball, table.balls[9], 1),
+      Outcome.pot(table.balls[9], 1),
+    ])
+    expect(rules.endedByFoul).to.be.true
+    expect(rules.tableTotal).to.equal(1)
+    const data = notifySpy.mock.calls.at(-1)![0] as any
+    expect(data.title).to.equal("FOUL")
+  })
+
   it("declared white with no ball hit -> foul, break ends", () => {
     bringToAimMode()
     afterRed(1)

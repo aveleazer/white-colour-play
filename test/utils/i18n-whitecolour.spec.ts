@@ -62,6 +62,20 @@ describe("i18n for The White Colour", () => {
     ).toBe("Стол 60 · Лучшая серия 27 · Белых 2")
   })
 
+  it("ru and zh name the ball in the declared-white foul", () => {
+    globalThis.history.replaceState({}, "", "?locale=ru")
+    let { t } = loadI18n()
+    expect(t("Declared the white but potted {ball}", { ball: t("blue") })).toBe(
+      "Объявлен белый, но забит синий"
+    )
+    expect(t("FOUL")).toBe("ФОЛ")
+    globalThis.history.replaceState({}, "", "?locale=zh")
+    t = loadI18n().t
+    expect(t("Declared the white but potted {ball}", { ball: t("red") })).toBe(
+      "已宣告白球，但紅球落袋"
+    )
+  })
+
   it("zh has the mode strings, English stays the key", () => {
     globalThis.history.replaceState({}, "", "?locale=zh")
     expect(loadI18n().t("White")).toBe("白球")
