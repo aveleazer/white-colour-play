@@ -19,6 +19,12 @@
 // - declared, but red hit first, no ball hit, or another ball potted: foul;
 // - an undeclared in-off stays a foul.
 // Everything else is plain snooker.
+//
+// ?position=1|2|3 opens one of the three situations drawn on the site
+// (whitecolourpositions.ts): only the balls of the scheme, a red has just gone
+// down (break 1), a colour is on and the white can be declared; the first aim
+// goes to the ball the scheme is about. New rack brings the same position
+// back; the best break of each position is kept apart from the full table.
 import { Snooker } from "./snooker"
 import { Container } from "../../container/container"
 import { Controller } from "../controller"
@@ -31,6 +37,14 @@ import { WatchEvent } from "../../events/watchevent"
 import { t } from "../../utils/i18n"
 import { WhiteColourPanel } from "../../view/whitecolourpanel"
 import { Table } from "../../model/table"
+import { Ball } from "../../model/ball"
+import { Rack } from "../../utils/rack"
+import {
+  POSITIONS,
+  positionFromUrl,
+  svgToTable,
+  WhiteColourPosition,
+} from "./whitecolourpositions"
 
 /** Points for a potted white: none, it buys position, not score. */
 export const WHITE_VALUE = 0
@@ -101,14 +115,68 @@ export class WhiteColour extends Snooker {
   tableWhites = 0
   /** Ball positions of the rack this table started from. */
   private startRack: number[] = []
+  /** Scheme number from ?position=, undefined on the full table. */
+  readonly position?: number
+  /** The next aim goes to the ball the position is about. */
+  private aimAtFocus = false
   private readonly panel?: WhiteColourPanel
 
   constructor(container: Container) {
     super(container)
-    // Assets builds a container-less instance only to read the table asset.
+    // Assets builds a container-less instance only to read the table asset:
+    // it neither reads the address (no second warning) nor builds a panel.
+    this.position = container ? positionFromUrl() : undefined
     if (container && typeof document !== "undefined") {
       this.panel = new WhiteColourPanel(this)
     }
+  }
+
+  /** The scheme in play, if any. */
+  scheme(): WhiteColourPosition | undefined {
+    return this.position === undefined ? undefined : POSITIONS[this.position]
+  }
+
+  /** Full rack, or only the balls drawn on the scheme. */
+  override rack(): Ball[] {
+    const scheme = this.scheme()
+    if (!scheme) {
+      return super.rack()
+    }
+    const balls = Rack.snooker(scheme.reds.length)
+    const points = [scheme.cue, ...scheme.colours, ...scheme.reds]
+    balls.forEach((ball, i) => ball.pos.copy(svgToTable(points[i])))
+    return balls
+  }
+
+  /** A position starts aiming at a colour; the full table from the D. */
+  initialController(): Controller {
+    return this.position === undefined
+      ? new PlaceBall(this.container)
+      : this.startPosition()
+  }
+
+  /**
+   * State of every scheme: a red has just been potted in this break (so the
+   * break is 1), a colour is on and the white may be declared.
+   */
+  private startPosition(): Controller {
+    this.previousPotRed = true
+    this.targetIsRed = false
+    this.currentBreak = 1
+    this.shotsPlayed = 1
+    this.aimAtFocus = true
+    return new Aim(this.container)
+  }
+
+  override nextCandidateBall(_p1type?: number): Ball | undefined {
+    const focus = this.scheme()?.focus
+    if (this.aimAtFocus && focus !== undefined) {
+      const ball = this.container.table.balls[focus]
+      if (ball?.onTable()) {
+        return ball
+      }
+    }
+    return super.nextCandidateBall()
   }
 
   override table(): Table {
@@ -145,6 +213,7 @@ export class WhiteColour extends Snooker {
   override update(outcome: Outcome[]): Controller {
     const declared = this.whiteDeclared
     this.whiteDeclared = false
+    this.aimAtFocus = false
     const breakOff = this.shotsPlayed === 0
     this.shotsPlayed++
     const info = SnookerUtils.shotInfo(
@@ -261,7 +330,14 @@ export class WhiteColour extends Snooker {
     const breakScore = this.currentBreak
     this.tableTotal += breakScore
     this.tableBest = Math.max(this.tableBest, breakScore)
-    return WhiteColour.saveBest(breakScore)
+    return WhiteColour.saveBest(breakScore, this.bestKey())
+  }
+
+  /** Each position keeps its own best break, apart from the full table. */
+  bestKey(): string {
+    return this.position === undefined
+      ? BEST_BREAK_KEY
+      : `${BEST_BREAK_KEY}.position${this.position}`
   }
 
   /** Ends the break with a short notice and starts the next visit. */
@@ -331,7 +407,8 @@ export class WhiteColour extends Snooker {
 
   /**
    * Puts every ball back where this table started and clears the table
-   * score; the best break stays. The break-off is played from the D.
+   * score; the best break stays. The break-off is played from the D; a
+   * position starts again in its own state.
    */
   newRack(): void {
     if (!this.canNewRack() || this.startRack.length === 0) {
@@ -355,7 +432,7 @@ export class WhiteColour extends Snooker {
     this.ended = false
     this.endedByFoul = false
     this.endReason = ""
-    container.updateController(new PlaceBall(container))
+    container.updateController(this.initialController())
     this.panel?.refresh()
   }
 
@@ -366,13 +443,13 @@ export class WhiteColour extends Snooker {
 
   /** Best break including the one in progress. */
   bestSoFar(): number {
-    return Math.max(this.currentBreak, WhiteColour.loadBest())
+    return Math.max(this.currentBreak, WhiteColour.loadBest(this.bestKey()))
   }
 
   /** Best break kept in this browser; 0 when unknown or unreadable. */
-  static loadBest(): number {
+  static loadBest(key = BEST_BREAK_KEY): number {
     try {
-      const raw = globalThis.localStorage?.getItem(BEST_BREAK_KEY)
+      const raw = globalThis.localStorage?.getItem(key)
       const value = raw === null || raw === undefined ? 0 : Number(raw)
       return Number.isInteger(value) && value > 0 ? value : 0
     } catch (e) {
@@ -382,10 +459,10 @@ export class WhiteColour extends Snooker {
   }
 
   /** Stores the break if it beats the best; returns the best after that. */
-  static saveBest(breakScore: number): number {
-    const best = Math.max(WhiteColour.loadBest(), breakScore)
+  static saveBest(breakScore: number, key = BEST_BREAK_KEY): number {
+    const best = Math.max(WhiteColour.loadBest(key), breakScore)
     try {
-      globalThis.localStorage?.setItem(BEST_BREAK_KEY, String(best))
+      globalThis.localStorage?.setItem(key, String(best))
     } catch (e) {
       console.warn("whitecolour: cannot store best break", e)
     }

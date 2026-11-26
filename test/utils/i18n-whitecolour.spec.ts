@@ -76,6 +76,28 @@ describe("i18n for The White Colour", () => {
     )
   })
 
+  it("ru and zh carry the three positions' titles and questions as on the site", () => {
+    globalThis.history.replaceState({}, "", "?locale=ru")
+    let { t } = loadI18n()
+    expect(t("Points or position?")).toBe("Очки или позиция?")
+    expect(t("Opening the pack")).toBe("Вскрытие пирамиды")
+    expect(t("Black on the cushion")).toBe("Чёрный у борта")
+    expect(
+      t("Would you give up the black to play the next red from the D?")
+    ).toBe("Отказались бы вы от чёрного ради следующего красного из «дома»?")
+    expect(t("Full table")).toBe("Полный стол")
+    globalThis.history.replaceState({}, "", "?locale=zh")
+    t = loadI18n().t
+    // The game's zh is Traditional: the site's Simplified text, same words.
+    expect(t("Points or position?")).toBe("分數還是走位？")
+    expect(t("Opening the pack")).toBe("打開紅球堆")
+    expect(t("Black on the cushion")).toBe("貼庫的黑球")
+    expect(
+      t("Could potting the white bring the black off the cushion into play?")
+    ).toBe("能否借白球落袋，把貼庫的黑球帶回可以進攻的位置？")
+    expect(t("Full table")).not.toBe("Full table")
+  })
+
   it("zh has the mode strings, English stays the key", () => {
     globalThis.history.replaceState({}, "", "?locale=zh")
     expect(loadI18n().t("White")).toBe("白球")

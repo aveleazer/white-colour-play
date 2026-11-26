@@ -152,6 +152,18 @@ const translations: Record<Locale, Record<string, string>> = {
       "本台 {total} · 最佳單桿 {best} · 白球 {whites}",
     "New rack": "重新擺球",
     "Invert mouse aim": "反轉滑鼠瞄準方向",
+    // The three situations from thewhitecolour.org (?position=): the site's
+    // Simplified text in the Traditional script of this dictionary.
+    "Points or position?": "分數還是走位？",
+    "Would you give up the black to play the next red from the D?":
+      "你會放棄黑球的七分，換取從D區擊打下一顆紅球的機會嗎？",
+    "Opening the pack": "打開紅球堆",
+    "Could you use a colour to open the reds while potting the white?":
+      "你能否利用彩球打開紅球堆，同時讓白球落袋？",
+    "Black on the cushion": "貼庫的黑球",
+    "Could potting the white bring the black off the cushion into play?":
+      "能否借白球落袋，把貼庫的黑球帶回可以進攻的位置？",
+    "Full table": "完整球台",
   },
   // Russian: only the White Colour fork's mode strings and the main shot-panel
   // buttons; everything else falls back to English.
@@ -192,6 +204,17 @@ const translations: Record<Locale, Record<string, string>> = {
       "Стол {total} · Лучшая серия {best} · Белых {whites}",
     "New rack": "Новая расстановка",
     "Invert mouse aim": "Инвертировать мышь",
+    // The three situations from thewhitecolour.org (?position=), as on the site.
+    "Points or position?": "Очки или позиция?",
+    "Would you give up the black to play the next red from the D?":
+      "Отказались бы вы от чёрного ради следующего красного из «дома»?",
+    "Opening the pack": "Вскрытие пирамиды",
+    "Could you use a colour to open the reds while potting the white?":
+      "Можно ли вскрыть красные цветным, одновременно забив белый?",
+    "Black on the cushion": "Чёрный у борта",
+    "Could potting the white bring the black off the cushion into play?":
+      "Можно ли свояком вывести чёрный от борта в игру?",
+    "Full table": "Полный стол",
   },
 }
 

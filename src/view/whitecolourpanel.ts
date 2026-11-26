@@ -1,6 +1,7 @@
 // White Colour fork: the "White" declaration button on the shot panel, the
-// break and table status lines with the New rack button, and the "Invert mouse
-// aim" toggle in the menu. All plain DOM created here, so no page has to carry
+// break and table status lines with the New rack button, the "Invert mouse
+// aim" toggle in the menu, and in a position from the site its heading, the
+// question under it and a Full table link above the status. All plain DOM created here, so no page has to carry
 // extra markup for them.
 import { id } from "../utils/dom"
 import { t } from "../utils/i18n"
@@ -12,6 +13,8 @@ export class WhiteColourPanel {
   static readonly statusId = "wcStatus"
   static readonly newRackId = "wcNewRack"
   static readonly invertId = "invertAim"
+  static readonly positionId = "wcPosition"
+  static readonly fullTableId = "wcFullTable"
   /** Only the newest panel listens for the W key (tests build many). */
   private static keyHandler: ((e: KeyboardEvent) => void) | null = null
 
@@ -26,6 +29,7 @@ export class WhiteColourPanel {
     this.button = this.createButton()
     this.newRack = this.createNewRack()
     this.invert = this.createInvertToggle()
+    this.createPosition()
     this.listenForKey()
     this.refresh(true)
   }
@@ -66,6 +70,39 @@ export class WhiteColourPanel {
     id(WhiteColourPanel.newRackId)?.remove()
     status.after(button)
     return button
+  }
+
+  /** Heading and question of the scheme, as on the site, and Full table. */
+  private createPosition(): void {
+    id(WhiteColourPanel.positionId)?.remove()
+    const scheme = this.rules.scheme()
+    const score = id("snookerScore")
+    if (!scheme || !score?.parentElement) {
+      return
+    }
+    const block = document.createElement("div")
+    block.id = WhiteColourPanel.positionId
+    block.className = "wcPosition"
+    // Keyboard makes #viewP1 contenteditable, where a link does not follow on
+    // click; a non-editable island keeps Full table a working link.
+    block.setAttribute("contenteditable", "false")
+    const title = document.createElement("div")
+    title.className = "wcPositionTitle"
+    title.textContent = t(scheme.title)
+    const question = document.createElement("div")
+    question.className = "wcPositionQuestion"
+    question.textContent = t(scheme.question)
+    // The same address without the position: the full rack, other settings
+    // (language, table size) kept.
+    const url = new URL(globalThis.location.href)
+    url.searchParams.delete("position")
+    const full = document.createElement("a")
+    full.id = WhiteColourPanel.fullTableId
+    full.className = "wcFullTable"
+    full.href = url.toString()
+    full.textContent = t("Full table")
+    block.append(title, question, full)
+    score.parentElement.insertBefore(block, score)
   }
 
   private createInvertToggle(): HTMLButtonElement | null {

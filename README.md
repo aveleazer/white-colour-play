@@ -7,11 +7,14 @@
 > the player may declare the white and pot the cue ball in-off a colour for
 > 0 points, keeping the break with ball in hand from the D. After a miss or a
 > foul the same player plays on from the same table; New rack starts a fresh
-> one. Changes from upstream: the rule (`src/controller/rules/whitecolour.ts`),
+> one. `?position=1|2|3` opens one of the three situations drawn on the site
+> (`src/controller/rules/whitecolourpositions.ts`): only the scheme's balls, a
+> colour on and the white available; New rack brings the same position back.
+> Changes from upstream: the rule (`src/controller/rules/whitecolour.ts`),
 > its White button, status and New rack (`src/view/whitecolourpanel.ts`), an
 > "Invert mouse aim" menu setting (`src/utils/whitecoloursettings.ts`), the game page
 > `dist/whitecolour.html` with its CSS and defaults script, Russian strings in
-> `src/utils/i18n.ts`, all calls to the upstream online services switched off
+> `src/utils/i18n.ts`, a red count argument for `Rack.snooker`, all calls to the upstream online services switched off
 > in the fork's build (`network` in `src/network/client/constants.ts`), no sound
 > in this mode, and `scripts/build-whitecolour.sh`, which assembles the deploy
 > folder `out/`. Fork changes are marked "White Colour fork" in the code. The

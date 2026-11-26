@@ -92,6 +92,41 @@
   display: none;
 }
 
+/* Position from the site (?position=): heading, question, Full table link,
+   right above the status lines. */
+.wcPosition {
+  max-width: 360px;
+  margin: 0 0 6px auto;
+  font-family: var(--font-family-primary);
+  color: #fff;
+  text-align: right;
+  filter: drop-shadow(0.08em 0.08em black);
+}
+
+.wcPositionTitle {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.wcPositionQuestion {
+  font-size: 13px;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 85%);
+}
+
+.wcFullTable {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #facc15;
+}
+
+.wcFullTable:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 /* Invert mouse aim, in the menu: lit while on. */
 .menuButton.wcInvert {
   font-size: 18px;
@@ -156,5 +191,18 @@
 
   .wcCredits {
     font-size: 10px;
+  }
+
+  .wcPosition {
+    max-width: 70vw;
+  }
+
+  .wcPositionTitle {
+    font-size: 16px;
+  }
+
+  .wcPositionQuestion,
+  .wcFullTable {
+    font-size: 12px;
   }
 }

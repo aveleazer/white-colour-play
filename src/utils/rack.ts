@@ -214,7 +214,9 @@ export class Rack {
     return (-1.5 * TableGeometry.X * 2) / 5
   }
 
-  static snooker() {
+  // White Colour fork: the number of reds can be given (a position from a
+  // scheme needs its own count, whatever ?reds= says).
+  static snooker(redsToPlay = Math.min(SnookerConfig.reds, 15)) {
     const balls: Ball[] = []
     const dy = TableGeometry.Y / 4
     balls.push(Rack.cueBall(Rack.jitter(new Vector3(Rack.baulk, -dy * 0.5, 0))))
@@ -259,7 +261,6 @@ export class Rack {
       )
     )
 
-    const redsToPlay = Math.min(SnookerConfig.reds, 15)
     const triangle = Rack.trianglePositions().slice(0, redsToPlay)
     const pocketPos = PocketGeometry.pockets.pocketS.pocket.pos
     triangle.forEach((p, i) => {
