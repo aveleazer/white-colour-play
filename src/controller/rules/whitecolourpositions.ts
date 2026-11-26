@@ -7,6 +7,7 @@
 // (paths) are not balls. Every scheme shows all six colours.
 import { Vector3 } from "three"
 import { TableGeometry } from "../../view/tablegeometry"
+import { Rack } from "../../utils/rack"
 
 type Point = readonly [number, number]
 
@@ -51,22 +52,23 @@ export const POSITIONS: Readonly<Record<number, WhiteColourPosition>> = {
     question:
       "Could you use a colour to open the reds while potting the white?",
     focus: PINK,
-    cue: [144, 121],
+    cue: [129.2, 46.1],
     colours: [
       [65, 105],
       [65, 55],
       [65, 80],
       [32, 134],
-      [180.5, 86.6],
+      [140.4, 46.3],
       [258, 80],
     ],
+    // Drawn touching: a pack of three rows, apex towards the baulk.
     reds: [
-      [205, 80],
-      [214, 75],
-      [214, 85],
-      [223, 70],
-      [223, 80],
-      [223, 90],
+      [193.3, 67.2],
+      [201.6, 62.4],
+      [201.6, 72],
+      [209.9, 57.6],
+      [209.9, 67.2],
+      [209.9, 76.8],
     ],
   },
   3: {
@@ -121,6 +123,52 @@ export function svgToTable([sx, sy]: Point): Vector3 {
   x = Math.max(-limitX, Math.min(limitX, x))
   y = Math.max(-limitY, Math.min(limitY, y))
   return new Vector3(x, y, 0)
+}
+
+/** Drawn balls this close (centre to centre) touch on the scheme. */
+const DRAWN_TOUCH = 2 * SVG_BALL + 0.5
+
+/**
+ * Scheme points to table positions, each through svgToTable. Balls drawn
+ * touching one another (a pack) would come out spread apart, the drawing
+ * being about 1.5 times too big: each such group is drawn in about its
+ * centre until the closest neighbours stand Rack.gap apart, as in the full
+ * rack.
+ */
+export function schemeToTable(points: readonly Point[]): Vector3[] {
+  const at = points.map(svgToTable)
+  const group = points.map((_, i) => i)
+  const root = (i: number): number => (group[i] === i ? i : root(group[i]))
+  const touching: [number, number][] = []
+  points.forEach((a, i) =>
+    points.forEach((b, j) => {
+      if (j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) <= DRAWN_TOUCH) {
+        touching.push([i, j])
+        group[root(j)] = root(i)
+      }
+    })
+  )
+  const members = new Map<number, number[]>()
+  points.forEach((_, i) => {
+    const r = root(i)
+    members.set(r, [...(members.get(r) ?? []), i])
+  })
+  members.forEach((list, r) => {
+    if (list.length < 2) {
+      return
+    }
+    const closest = Math.min(
+      ...touching
+        .filter(([i]) => root(i) === r)
+        .map(([i, j]) => at[i].distanceTo(at[j]))
+    )
+    const k = Rack.gap / closest
+    const centre = new Vector3()
+    list.forEach((i) => centre.add(at[i]))
+    centre.divideScalar(list.length)
+    list.forEach((i) => at[i].sub(centre).multiplyScalar(k).add(centre))
+  })
+  return at
 }
 
 /**

@@ -42,7 +42,7 @@ import { Rack } from "../../utils/rack"
 import {
   POSITIONS,
   positionFromUrl,
-  svgToTable,
+  schemeToTable,
   WhiteColourPosition,
 } from "./whitecolourpositions"
 
@@ -144,7 +144,8 @@ export class WhiteColour extends Snooker {
     }
     const balls = Rack.snooker(scheme.reds.length)
     const points = [scheme.cue, ...scheme.colours, ...scheme.reds]
-    balls.forEach((ball, i) => ball.pos.copy(svgToTable(points[i])))
+    const at = schemeToTable(points)
+    balls.forEach((ball, i) => ball.pos.copy(at[i]))
     return balls
   }
 

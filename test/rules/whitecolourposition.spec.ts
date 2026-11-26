@@ -19,6 +19,10 @@ import { Table } from "../../src/model/table"
 import { Session } from "../../src/network/client/session"
 import { TableGeometry } from "../../src/view/tablegeometry"
 import { R } from "../../src/model/physics/constants"
+import { Rack } from "../../src/utils/rack"
+import { Input } from "../../src/events/input"
+import { PlayShot } from "../../src/controller/playshot"
+import { OutcomeType } from "../../src/model/outcome"
 jest.dontMock("fs")
 
 document.body.innerHTML = fs.readFileSync(
@@ -28,12 +32,17 @@ document.body.innerHTML = fs.readFileSync(
 
 const jestConsole = console
 
+// Scheme 2 on the game's 12 ft table: aim this far (rad) to the left of the
+// line from the cue ball to the centre of the pink; found by a sweep over the
+// engine's physics (window about 0.16 rad at a quarter of full power).
+const WINDOW_CENTRE = 0.24
+
 // Independent copy of what the schemes draw (SVG viewBox 0 0 300 160, cloth
 // x 10..290, y 10..150, the D on the left): the cue ball and the ball the
 // scheme is about.
 const schemes = {
   1: { reds: 3, cue: [210, 100], focusId: 5, focus: [170, 35] },
-  2: { reds: 6, cue: [144, 121], focusId: 5, focus: [180.5, 86.6] },
+  2: { reds: 6, cue: [129.2, 46.1], focusId: 5, focus: [140.4, 46.3] },
   // The black is drawn against the top cushion: it must touch it.
   3: {
     reds: 3,
@@ -158,6 +167,76 @@ describe("WhiteColour positions", () => {
       expect(rules.currentBreak).to.equal(1)
       expect(rules.targetIsRed).to.be.false
       expect(rules.canDeclareWhite()).to.be.true
+    })
+  }
+
+  it("position 2: the reds stand as a pack of three rows, neighbours Rack.gap apart as in the full rack", () => {
+    build("?ruletype=whitecolour&position=2")
+    const reds = table.balls.slice(7)
+    let touching = 0
+    reds.forEach((a, i) => {
+      const closest = Math.min(
+        ...reds.filter((b) => b !== a).map((b) => a.pos.distanceTo(b.pos))
+      )
+      expect(closest).to.be.closeTo(Rack.gap, 0.01 * R)
+      reds.slice(i + 1).forEach((b) => {
+        if (a.pos.distanceTo(b.pos) < Rack.gap + 0.01 * R) touching++
+      })
+    })
+    // A triangle of 1, 2 and 3 balls has nine touching pairs.
+    expect(touching).to.equal(9)
+  })
+
+  // The in-off of scheme 2 at a gentle pace (a quarter of full power, centre
+  // ball) on the 12 ft table the page plays on.
+  for (const off of [-0.05, 0, 0.05]) {
+    it(`position 2: the in-off from the pink, aim ${off} rad off the centre of the window: cue ball into the top middle pocket, the pink opens the reds, the white counts`, () => {
+      build("?ruletype=whitecolour&tableSize=12&position=2")
+      begin()
+      const start = table.balls.map((b) => b.pos.clone())
+      const pink = table.balls[5]
+      expect(rules.toggleWhite()).to.be.true
+      const cue = table.cueball.pos
+      const aim = table.cue.aim
+      aim.angle =
+        Math.atan2(pink.pos.y - cue.y, pink.pos.x - cue.x) + WINDOW_CENTRE + off
+      aim.power = 0.25 * 160 * R
+      aim.offset.set(0, 0, 0)
+      aim.pos.copy(cue)
+      container.inputQueue.push(new Input(0.1, "SpaceUp"))
+      container.processEvents()
+      expect(container.controller).to.be.an.instanceof(PlayShot)
+      let pocketAt: { x: number; y: number } | undefined
+      for (let i = 0; i < 400 && container.controller instanceof PlayShot; i++) {
+        container.advance(0.1)
+        if (!pocketAt && !table.cueball.onTable()) {
+          pocketAt = { x: table.cueball.pos.x, y: table.cueball.pos.y }
+        }
+        container.processEvents()
+      }
+      const first = table.outcome.find(
+        (o) => o.type === OutcomeType.Collision
+      )!
+      expect([first.ballA, first.ballB]).to.include(pink)
+      expect(pocketAt).to.not.be.undefined
+      expect(Math.abs(pocketAt!.x)).to.be.lessThan(3 * R)
+      expect(pocketAt!.y).to.be.greaterThan(TableGeometry.tableY)
+      const pots = table.outcome.filter((o) => o.type === OutcomeType.Pot)
+      expect(pots.map((o) => o.ballA)).to.deep.equal([table.cueball])
+      expect(
+        table.outcome.some(
+          (o) =>
+            o.type === OutcomeType.Collision &&
+            [o.ballA, o.ballB].includes(pink) &&
+            [o.ballA!.id, o.ballB!.id].some((id) => id >= 7)
+        )
+      ).to.be.true
+      const moved = table.balls
+        .slice(7)
+        .filter((b, i) => b.pos.distanceTo(start[7 + i]) > R)
+      expect(moved.length).to.be.at.least(1)
+      expect(rules.whitesTaken).to.equal(1)
+      expect(table.balls.slice(1).every((b) => b.onTable())).to.be.true
     })
   }
 
