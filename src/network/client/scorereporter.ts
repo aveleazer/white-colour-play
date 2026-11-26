@@ -1,6 +1,6 @@
 // src/network/client/scorereporter.ts
 import { MatchResult } from "./matchresult"
-import { ARENA_BASE_URL } from "./constants"
+import { ARENA_BASE_URL, network } from "./constants"
 import { t } from "../../utils/i18n"
 import { logusage } from "../../utils/usage"
 
@@ -17,6 +17,11 @@ export class ScoreReporter {
   }
 
   async submitMatchResult(result: MatchResult): Promise<void> {
+    // White Colour fork: nothing is uploaded when the network is off.
+    if (!network.enabled) {
+      console.log("Network disabled: match result not uploaded")
+      return
+    }
     if (this.shouldSkipUpload(result)) {
       console.log("Skipping match result upload for Alice/Bob")
       return
@@ -57,6 +62,11 @@ export class ScoreReporter {
     loserId?: string,
     berserk?: boolean
   ): Promise<void> {
+    // White Colour fork: nothing is uploaded when the network is off.
+    if (!network.enabled) {
+      console.log("Network disabled: arena result not uploaded")
+      return
+    }
     const url = `${ARENA_BASE_URL}/api/arena/${encodeURIComponent(
       tournamentId
     )}/result`

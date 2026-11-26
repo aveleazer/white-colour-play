@@ -89,7 +89,10 @@ export class Assets {
 
   loadFromWeb(ready) {
     this.ready = ready
-    this.sound = new Sound(true, this.rules.rulename)
+    // White Colour fork: the upstream sound files have no recorded origin, so
+    // the mode ships silent and never requests them.
+    const withSound = this.rules.rulename !== "whitecolour"
+    this.sound = new Sound(withSound, this.rules.rulename)
     this.room = new Room()
     this.background = this.room.generateRoom()
     importGltf(this.rules.asset, (m) => {

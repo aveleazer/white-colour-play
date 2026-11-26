@@ -128,6 +128,8 @@ export class AimInputs {
         this.showOverlap()
       }
     }
+    // White Colour fork: the White button follows the panel controls.
+    this.container.rules?.onControlsDisabled?.(this.controlsDisabled)
   }
 
   private updateBallContainer() {

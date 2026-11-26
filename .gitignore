@@ -4,6 +4,7 @@ dist/*.js
 !dist/arena.js
 !dist/sw.js
 !dist/ww-node.js
+!dist/whitecolour-defaults.js
 dist.tsconfig.tsbuildinfo
 
 # Logs
@@ -97,3 +98,4 @@ src/utils/version.ts
 dist/fit/corners/**
 
 package-lock.json
+/out

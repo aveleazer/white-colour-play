@@ -156,7 +156,9 @@ export class Snooker implements Rules {
     return new WatchAim(this.container)
   }
 
-  private foul(outcome: Outcome[], info: ShotInfo): Controller {
+  // White Colour fork: foul, switchPlayer and respotColours are protected
+  // (were private) so WhiteColour can end the break on them.
+  protected foul(outcome: Outcome[], info: ShotInfo): Controller {
     const foulResult = SnookerUtils.calculateFoul(
       outcome,
       info,
@@ -277,7 +279,7 @@ export class Snooker implements Rules {
     return Respot.snookerD(this.container.table)
   }
 
-  private switchPlayer(): Controller {
+  protected switchPlayer(): Controller {
     this.container.sendEvent(new StartAimEvent())
     if (this.container.isSinglePlayer) {
       this.container.sendEvent(new WatchEvent({}))
@@ -379,7 +381,7 @@ export class Snooker implements Rules {
     return SnookerUtils.respotAllPottedColours(this.container.table, outcome)
   }
 
-  private respotColours(outcome: Outcome[]): void {
+  protected respotColours(outcome: Outcome[]): void {
     const respotted = this.respot(outcome)
     if (respotted.length > 0) {
       respotted.forEach((ball) => ball.fround())

@@ -1,4 +1,10 @@
+import { network } from "../network/client/constants"
+
 export function logusage(key: string = "game") {
+  // White Colour fork: no usage stats when the network is off.
+  if (!network.enabled) {
+    return
+  }
   if (
     globalThis.location.hostname === "localhost" ||
     globalThis.location.hostname === "127.0.0.1"

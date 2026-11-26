@@ -19,7 +19,7 @@
  * from the region.
  */
 
-export const LOCALES = ["ko", "zh"] as const
+export const LOCALES = ["ko", "zh", "ru"] as const
 
 export type Locale = (typeof LOCALES)[number]
 
@@ -120,6 +120,53 @@ const translations: Record<Locale, Record<string, string>> = {
     // Caption under the crossed swords in the lobby chip that tells an incoming
     // challenger to accept.
     "Accept challenge": "接受挑戰",
+    // White Colour fork (thewhitecolour.org): the solo-break mode strings.
+    White: "白球",
+    "Declare the white for this shot (W)": "本桿宣告白球 (W)",
+    "White!": "白球！",
+    "Ball in hand from the D": "D 區自由球",
+    "Break over": "單桿結束",
+    "Clearance!": "清台！",
+    "Play again": "再來一局",
+    "Break {break} · Whites {whites} · Best {best}":
+      "單桿 {break} · 白球 {whites} · 最佳 {best}",
+    Missed: "未進球",
+    "Table cleared": "清台",
+    "Foul: {reason}": "犯規：{reason}",
+    Foul: "犯規",
+    "No ball hit": "未擊中任何球",
+    "White potted": "母球落袋",
+    "White declared, red hit first": "已宣告白球，但先擊中紅球",
+    "White declared, another ball potted": "已宣告白球，但有其他球落袋",
+    "White declared, cue ball stayed on the table": "已宣告白球，但母球未落袋",
+  },
+  // Russian: only the White Colour fork's mode strings and the main shot-panel
+  // buttons; everything else falls back to English.
+  ru: {
+    Hit: "Удар",
+    "Place\nBall": "Поставить\nбиток",
+    "Ball in hand": "Биток с руки",
+    FOUL: "ФОЛ",
+    White: "Белый",
+    "Declare the white for this shot (W)": "Объявить белый на этот удар (W)",
+    "White!": "Белый!",
+    "Ball in hand from the D": "Биток с руки из «дома»",
+    "Break over": "Серия окончена",
+    "Clearance!": "Стол очищен!",
+    "Play again": "Ещё раз",
+    "Break {break} · Whites {whites} · Best {best}":
+      "Серия {break} · Белых {whites} · Лучшая {best}",
+    Missed: "Промах",
+    "Table cleared": "Все шары забиты",
+    "Foul: {reason}": "Фол: {reason}",
+    Foul: "Фол",
+    "No ball hit": "Ни один шар не задет",
+    "White potted": "Биток в лузе",
+    "White declared, red hit first": "Объявлен белый, но первым задет красный",
+    "White declared, another ball potted":
+      "Объявлен белый, но забит ещё один шар",
+    "White declared, cue ball stayed on the table":
+      "Объявлен белый, но биток остался на столе",
   },
 }
 

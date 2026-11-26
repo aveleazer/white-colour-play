@@ -1,5 +1,6 @@
 const path = require("node:path")
 const TerserPlugin = require("terser-webpack-plugin")
+const webpack = require("webpack")
 module.exports = {
   entry: {
     index: "./src/index.ts",
@@ -47,6 +48,9 @@ module.exports = {
       progress: true,
     },
   },
+  // White Colour fork: switch off every call to the upstream services
+  // (see `network` in src/network/client/constants.ts).
+  plugins: [new webpack.DefinePlugin({ WC_OFFLINE: JSON.stringify(true) })],
   performance: { hints: false },
   mode: "production",
   // TypeScript is handled by swc-loader below. Disabling webpack's built-in

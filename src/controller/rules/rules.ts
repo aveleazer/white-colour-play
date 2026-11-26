@@ -30,4 +30,6 @@ export interface Rules {
   initialController?(): Controller
   hideScoreHud?(): boolean
   scaleTableModel?(scene: any): void
+  /** White Colour fork: told when the shot panel controls toggle. */
+  onControlsDisabled?(disabled: boolean): void
 }

@@ -1,5 +1,20 @@
 # Billiards - Free online pool and billiards game
 
+> **About this fork.** This is `white-colour-play`, a fork of
+> [tailuge/billiards](https://github.com/tailuge/billiards) by tailuge (GPL-3.0),
+> made for [thewhitecolour.org](https://thewhitecolour.org). It adds a solo
+> snooker mode, `?ruletype=whitecolour`, for The White Colour rule: after a red
+> the player may declare the white and pot the cue ball in-off a colour for
+> 0 points, keeping the break with ball in hand from the D. Changes from
+> upstream: the rule (`src/controller/rules/whitecolour.ts`), its White button
+> and status (`src/view/whitecolourpanel.ts`), the game page
+> `dist/whitecolour.html` with its CSS and defaults script, Russian strings in
+> `src/utils/i18n.ts`, all calls to the upstream online services switched off
+> in the fork's build (`network` in `src/network/client/constants.ts`), no sound
+> in this mode, and `scripts/build-whitecolour.sh`, which assembles the deploy
+> folder `out/`. Fork changes are marked "White Colour fork" in the code. The
+> upstream licence and author notices are kept unchanged.
+
 [![codecov](https://codecov.io/gh/tailuge/billiards/branch/master/graph/badge.svg?token=BH11KRAEL0)](https://codecov.io/gh/tailuge/billiards)
 [![CodeFactor](https://www.codefactor.io/repository/github/tailuge/billiards/badge)](https://www.codefactor.io/repository/github/tailuge/billiards)
 [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=tailuge_billiards&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=tailuge_billiards)

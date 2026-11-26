@@ -7,6 +7,7 @@ import { Drill } from "./drill"
 import { Sagu } from "./sagu"
 import { Reveal } from "./reveal"
 import { Libre } from "./libre"
+import { WhiteColour } from "./whitecolour"
 
 export class RuleFactory {
   static create(ruletype, container): Rules {
@@ -25,6 +26,9 @@ export class RuleFactory {
         return new Reveal(container)
       case "snooker":
         return new Snooker(container)
+      // White Colour fork: solo break with the declared white.
+      case "whitecolour":
+        return new WhiteColour(container)
       default:
         return new NineBall(container)
     }

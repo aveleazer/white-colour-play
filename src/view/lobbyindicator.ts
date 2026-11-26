@@ -7,7 +7,7 @@ import {
 import { Session } from "../network/client/session"
 import { Rules } from "../controller/rules/rules"
 import { id } from "../utils/dom"
-import { LOBBY_URL } from "../network/client/constants"
+import { LOBBY_URL, network } from "../network/client/constants"
 import { VERSION } from "../utils/version"
 import { NetworkLogger } from "../utils/network-logger"
 import { getRuleEmoji, ruleTypeMap } from "../utils/utils"
@@ -187,8 +187,9 @@ export class LobbyIndicator {
     return globalThis.self !== globalThis.top
   }
 
+  // White Colour fork: no lobby presence when the network is off.
   async init(): Promise<void> {
-    if (!this.element) return
+    if (!this.element || !network.enabled) return
     if (this.initPromise) return this.initPromise
     this.initPromise = this.doInit()
     return this.initPromise

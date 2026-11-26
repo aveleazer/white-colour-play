@@ -30,6 +30,7 @@ import { ResumeStore } from "../utils/resumestore"
 import { ResumeHandler } from "./resumehandler"
 import { t } from "../utils/i18n"
 import { TableConfig } from "../view/tableconfig"
+import { network } from "../network/client/constants"
 
 /**
  * Integrate game container into HTML page
@@ -83,8 +84,9 @@ export class BrowserContainer {
     this.clientId = params.get("userId") ?? getUID()
     this.replay = params.get("state")
     this.ruletype = params.get("ruletype") ?? "nineball"
-    const lobbyUrl = params.get("lobbyUrl")
-    const wss = params.get("websocketserver")
+    // White Colour fork: with the network off, ignore relay/lobby addresses.
+    const lobbyUrl = network.enabled ? params.get("lobbyUrl") : null
+    const wss = network.enabled ? params.get("websocketserver") : null
     this.lobbyUrl = lobbyUrl
     this.wss = wss
     this.canvas3d = canvas3d

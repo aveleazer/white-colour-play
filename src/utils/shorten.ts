@@ -1,3 +1,5 @@
+import { network } from "../network/client/constants"
+
 // Identity params name the person who recorded the game. They must not be
 // stored in a shared link, or the name shows up for every watcher.
 const IDENTITY_PARAMS = ["userName", "userId"]
@@ -13,7 +15,8 @@ export function shareableQuery(url: string): string {
 }
 
 export function shorten(url, action) {
-  if (typeof process === "object") {
+  // White Colour fork: `!network.enabled` keeps the long link, no shortener call.
+  if (typeof process === "object" || !network.enabled) {
     return action(url)
   }
   const cleanUrl = shareableQuery(
