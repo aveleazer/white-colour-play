@@ -139,6 +139,11 @@ const translations: Record<Locale, Record<string, string>> = {
     "White declared, red hit first": "已宣告白球，但先擊中紅球",
     "White declared, another ball potted": "已宣告白球，但有其他球落袋",
     "White declared, cue ball stayed on the table": "已宣告白球，但母球未落袋",
+    "Table {total} · Visit {visit}": "本台 {total} · 第 {visit} 次上台",
+    "Table {total} · Best break {best} · Whites {whites}":
+      "本台 {total} · 最佳單桿 {best} · 白球 {whites}",
+    "New rack": "重新擺球",
+    "Invert mouse aim": "反轉滑鼠瞄準方向",
   },
   // Russian: only the White Colour fork's mode strings and the main shot-panel
   // buttons; everything else falls back to English.
@@ -167,6 +172,11 @@ const translations: Record<Locale, Record<string, string>> = {
       "Объявлен белый, но забит ещё один шар",
     "White declared, cue ball stayed on the table":
       "Объявлен белый, но биток остался на столе",
+    "Table {total} · Visit {visit}": "Стол {total} · Заход {visit}",
+    "Table {total} · Best break {best} · Whites {whites}":
+      "Стол {total} · Лучшая серия {best} · Белых {whites}",
+    "New rack": "Новая расстановка",
+    "Invert mouse aim": "Инвертировать мышь",
   },
 }
 

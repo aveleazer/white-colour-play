@@ -5,9 +5,11 @@
 > made for [thewhitecolour.org](https://thewhitecolour.org). It adds a solo
 > snooker mode, `?ruletype=whitecolour`, for The White Colour rule: after a red
 > the player may declare the white and pot the cue ball in-off a colour for
-> 0 points, keeping the break with ball in hand from the D. Changes from
-> upstream: the rule (`src/controller/rules/whitecolour.ts`), its White button
-> and status (`src/view/whitecolourpanel.ts`), the game page
+> 0 points, keeping the break with ball in hand from the D. After a miss or a
+> foul the same player plays on from the same table; New rack starts a fresh
+> one. Changes from upstream: the rule (`src/controller/rules/whitecolour.ts`),
+> its White button, status and New rack (`src/view/whitecolourpanel.ts`), an
+> "Invert mouse aim" menu setting (`src/utils/whitecoloursettings.ts`), the game page
 > `dist/whitecolour.html` with its CSS and defaults script, Russian strings in
 > `src/utils/i18n.ts`, all calls to the upstream online services switched off
 > in the fork's build (`network` in `src/network/client/constants.ts`), no sound

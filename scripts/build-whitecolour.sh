@@ -16,7 +16,10 @@ $YARN install --immutable
 $YARN build
 
 OUT=out
-rm -rf "$OUT"
+# Empty the folder rather than delete it: a local static server started inside
+# out/ keeps serving the same directory after a rebuild.
+mkdir -p "$OUT"
+find "$OUT" -mindepth 1 -delete
 mkdir -p "$OUT/css" "$OUT/models"
 
 cp dist/whitecolour.html "$OUT/index.html"

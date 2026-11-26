@@ -45,9 +45,28 @@ describe("i18n for The White Colour", () => {
     expect(t("Break over")).toBe("Серия окончена")
   })
 
+  it("ru covers practice play: table line, New rack, invert setting", () => {
+    globalThis.history.replaceState({}, "", "?locale=ru")
+    const { t } = loadI18n()
+    expect(t("New rack")).toBe("Новая расстановка")
+    expect(t("Invert mouse aim")).toBe("Инвертировать мышь")
+    expect(t("Table {total} · Visit {visit}", { total: 40, visit: 3 })).toBe(
+      "Стол 40 · Заход 3"
+    )
+    expect(
+      t("Table {total} · Best break {best} · Whites {whites}", {
+        total: 60,
+        best: 27,
+        whites: 2,
+      })
+    ).toBe("Стол 60 · Лучшая серия 27 · Белых 2")
+  })
+
   it("zh has the mode strings, English stays the key", () => {
     globalThis.history.replaceState({}, "", "?locale=zh")
     expect(loadI18n().t("White")).toBe("白球")
+    expect(loadI18n().t("New rack")).not.toBe("New rack")
+    expect(loadI18n().t("Invert mouse aim")).not.toBe("Invert mouse aim")
     globalThis.history.replaceState({}, "", "?locale=en")
     expect(loadI18n().t("White")).toBe("White")
   })

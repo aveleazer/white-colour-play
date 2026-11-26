@@ -1,6 +1,11 @@
 // White Colour fork: The White Colour rule (https://thewhitecolour.org).
-// Single-player break on a full snooker table; the break ends at the first
-// miss or foul. A legal break-off that pots nothing does not end it.
+// Single-player practice on a full snooker table. A break ends at the first
+// miss or foul, then the same player plays on from the same table, as in
+// snooker after the opponent's miss: balls stay where they stopped, after a
+// foul with the cue ball potted it is in hand in the D, a foul gives no points
+// to anyone. The table keeps a total of its breaks and counts the visits; a
+// cleared table shows its summary and New rack starts a fresh one. A legal
+// break-off that pots nothing does not end the break.
 //
 // Rule (source: white-colour/docs/concept.md, "Ядро предложения"):
 // - after any potted red, including the last, the player may declare the
@@ -25,6 +30,7 @@ import { PlaceBall } from "../placeball"
 import { WatchEvent } from "../../events/watchevent"
 import { t } from "../../utils/i18n"
 import { WhiteColourPanel } from "../../view/whitecolourpanel"
+import { Table } from "../../model/table"
 
 /** Points for a potted white: none, it buys position, not score. */
 export const WHITE_VALUE = 0
@@ -60,12 +66,26 @@ export class WhiteColourEnd extends End {
 export class WhiteColour extends Snooker {
   override rulename = "whitecolour"
   whiteDeclared = false
+  /** Whites taken in the current break. */
   whitesTaken = 0
+  /** The table is over (cleared); only New rack goes on from here. */
   ended = false
+  /** Why the last break or the table ended. */
   endReason = ""
+  /** Whether the last break ended on a foul. */
   endedByFoul = false
   /** Shots resolved so far; 0 means the next shot is the break-off. */
   shotsPlayed = 0
+  /** Visit to the table in progress, from 1. */
+  visit = 1
+  /** Sum of the finished breaks on this table. */
+  tableTotal = 0
+  /** Best finished break on this table. */
+  tableBest = 0
+  /** Whites taken on this table. */
+  tableWhites = 0
+  /** Ball positions of the rack this table started from. */
+  private startRack: number[] = []
   private readonly panel?: WhiteColourPanel
 
   constructor(container: Container) {
@@ -74,6 +94,12 @@ export class WhiteColour extends Snooker {
     if (container && typeof document !== "undefined") {
       this.panel = new WhiteColourPanel(this)
     }
+  }
+
+  override table(): Table {
+    const table = super.table()
+    this.startRack = table.shortSerialise()
+    return table
   }
 
   /** The white may be declared only right after a red, at the aiming stage. */
@@ -140,9 +166,14 @@ export class WhiteColour extends Snooker {
       return this.foul(outcome, info, t("White declared, another ball potted"))
     }
     if (!info.whitePotted) {
-      return this.endBreak(t("White declared, cue ball stayed on the table"))
+      return this.nextVisit(
+        t("White declared, cue ball stayed on the table"),
+        false,
+        () => super.switchPlayer()
+      )
     }
     this.whitesTaken++
+    this.tableWhites++
     this.currentBreak += WHITE_VALUE
     this.previousPotRed = false
     this.targetIsRed = SnookerUtils.redsOnTable(this.container.table).length > 0
@@ -156,7 +187,12 @@ export class WhiteColour extends Snooker {
     return new PlaceBall(this.container)
   }
 
-  /** Any foul ends the break; colours go back to their spots as usual. */
+  /**
+   * Any foul ends the break; colours go back to their spots as usual. No
+   * points go to anyone: there is no opponent. The next visit starts with the
+   * cue ball in hand in the D when it was potted, otherwise from where it
+   * stopped.
+   */
   protected override foul(
     outcome: Outcome[],
     info: ShotInfo,
@@ -175,18 +211,21 @@ export class WhiteColour extends Snooker {
       ).reason ??
       ""
     this.respotColours(outcome)
-    this.endedByFoul = true
-    return this.endBreak(t("Foul: {reason}", { reason: t(why) || t("Foul") }))
+    return this.nextVisit(
+      t("Foul: {reason}", { reason: t(why) || t("Foul") }),
+      true,
+      () => (info.whitePotted ? this.whiteInHand() : super.switchPlayer())
+    )
   }
 
-  /** A legal shot that pots nothing ends the break. */
+  /** A legal shot that pots nothing ends the break; play goes on. */
   protected override switchPlayer(): Controller {
-    return this.endBreak(t("Missed"))
+    return this.nextVisit(t("Missed"), false, () => super.switchPlayer())
   }
 
   override handleGameEnd(_isWinner: boolean, endSubtext?: string): Controller {
     const cleared = Outcome.isClearTable(this.container.table)
-    return this.endBreak(
+    return this.endTable(
       cleared ? t("Table cleared") : (endSubtext ?? t("Break over")),
       cleared
     )
@@ -196,29 +235,111 @@ export class WhiteColour extends Snooker {
     return this.ended
   }
 
-  private endBreak(reason: string, cleared = false): Controller {
+  /** Adds the break in progress to the table and the best break. */
+  private recordBreak(): number {
+    const breakScore = this.currentBreak
+    this.tableTotal += breakScore
+    this.tableBest = Math.max(this.tableBest, breakScore)
+    return WhiteColour.saveBest(breakScore)
+  }
+
+  /** Ends the break with a short notice and starts the next visit. */
+  private nextVisit(
+    reason: string,
+    foul: boolean,
+    next: () => Controller
+  ): Controller {
+    const breakScore = this.currentBreak
+    const best = this.recordBreak()
+    this.endReason = reason
+    this.endedByFoul = foul
+    this.container.notifyLocal({
+      type: foul ? "Foul" : "Info",
+      title: t("Break over"),
+      subtext: reason,
+      matchScore: t("Break {break} · Whites {whites} · Best {best}", {
+        break: breakScore,
+        whites: this.whitesTaken,
+        best,
+      }),
+      icon: "⚪",
+    })
+    this.visit++
+    this.whitesTaken = 0
+    const controller = next()
+    this.panel?.refresh()
+    return controller
+  }
+
+  /** The table is over: summary banner with New rack. */
+  private endTable(reason: string, cleared: boolean): Controller {
+    this.recordBreak()
     this.ended = true
     this.endReason = reason
-    const breakScore = this.currentBreak
-    const best = WhiteColour.saveBest(breakScore)
     this.panel?.refresh(true)
     this.container.notifyLocal(
       {
         type: "GameOver",
         title: cleared ? t("Clearance!") : t("Break over"),
         subtext: reason,
-        matchScore: t("Break {break} · Whites {whites} · Best {best}", {
-          break: breakScore,
-          whites: this.whitesTaken,
-          best,
+        matchScore: t("Table {total} · Best break {best} · Whites {whites}", {
+          total: this.tableTotal,
+          best: this.tableBest,
+          whites: this.tableWhites,
         }),
         icon: cleared ? "🏆" : "⚪",
-        extra: button("reload", t("Play again")),
+        extra: button("newrack", t("New rack")),
         duration: 0,
       },
-      0
+      0,
+      { newrack: () => this.newRack() }
     )
     return new WhiteColourEnd(this.container, cleared)
+  }
+
+  /** New rack is taken only while nothing is moving. */
+  canNewRack(): boolean {
+    const controller = this.container?.controller
+    return (
+      controller instanceof Aim ||
+      controller instanceof PlaceBall ||
+      controller instanceof End
+    )
+  }
+
+  /**
+   * Puts every ball back where this table started and clears the table
+   * score; the best break stays. The break-off is played from the D.
+   */
+  newRack(): void {
+    if (!this.canNewRack() || this.startRack.length === 0) {
+      return
+    }
+    const container = this.container
+    container.particles?.dispose()
+    container.notification?.clear()
+    container.table.updateFromShortSerialised(this.startRack)
+    this.whiteDeclared = false
+    this.previousPotRed = false
+    this.targetIsRed = true
+    this.currentBreak = 0
+    this.previousBreak = 0
+    this.whitesTaken = 0
+    this.tableWhites = 0
+    this.tableTotal = 0
+    this.tableBest = 0
+    this.visit = 1
+    this.shotsPlayed = 0
+    this.ended = false
+    this.endedByFoul = false
+    this.endReason = ""
+    container.updateController(new PlaceBall(container))
+    this.panel?.refresh()
+  }
+
+  /** Table score including the break in progress. */
+  tableScore(): number {
+    return this.tableTotal + (this.ended ? 0 : this.currentBreak)
   }
 
   /** Best break including the one in progress. */

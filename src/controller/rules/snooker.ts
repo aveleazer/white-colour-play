@@ -156,8 +156,8 @@ export class Snooker implements Rules {
     return new WatchAim(this.container)
   }
 
-  // White Colour fork: foul, switchPlayer and respotColours are protected
-  // (were private) so WhiteColour can end the break on them.
+  // White Colour fork: foul, switchPlayer, whiteInHand and respotColours are
+  // protected (were private) so WhiteColour can end the break on them.
   protected foul(outcome: Outcome[], info: ShotInfo): Controller {
     const foulResult = SnookerUtils.calculateFoul(
       outcome,
@@ -309,7 +309,7 @@ export class Snooker implements Rules {
     )
   }
 
-  private whiteInHand(): Controller {
+  protected whiteInHand(): Controller {
     this.startTurn()
     if (this.container.isSinglePlayer) {
       return new PlaceBall(this.container)

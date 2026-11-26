@@ -51,10 +51,55 @@
     0 0 12px 2px rgb(250 204 21 / 70%);
 }
 
+/* Two lines: the break, then the table (total and visit). */
 .wcStatus {
   font-size: 22px;
+  line-height: 1.25;
   color: #fff;
-  white-space: nowrap;
+  white-space: pre;
+  text-align: right;
+}
+
+/* New rack, next to the status lines. */
+.wcNewRack {
+  padding: 4px 10px;
+  border: 2px solid #a1a1aa;
+  border-radius: 8px;
+  background: #f4f4f5;
+  color: #18181b;
+  font-family: var(--font-family-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  filter: none;
+}
+
+.wcNewRack:not(:disabled):hover {
+  background: #fff;
+}
+
+.wcNewRack:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.wcNewRack:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wcNewRackIcon {
+  display: none;
+}
+
+/* Invert mouse aim, in the menu: lit while on. */
+.menuButton.wcInvert {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.menuButton.wcInvert[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #facc15;
 }
 
 .wcCredits {
@@ -87,6 +132,26 @@
 
   .wcStatus {
     font-size: 16px;
+  }
+
+  /* Status lines and the New rack icon share one row above the table. */
+  #snookerScore {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .wcNewRack {
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+
+  .wcNewRackIcon {
+    display: inline;
+  }
+
+  .wcNewRackText {
+    display: none;
   }
 
   .wcCredits {

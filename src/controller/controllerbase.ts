@@ -7,6 +7,7 @@ import { ConcedeEvent } from "../events/concedeevent"
 import { Outcome } from "../model/outcome"
 import { Vector3 } from "three"
 import { Session } from "../network/client/session"
+import { aimSign } from "../utils/whitecoloursettings"
 
 const flipP1type = (t: number) => (t === 1 ? 2 : 1)
 
@@ -146,7 +147,8 @@ export abstract class ControllerBase extends Controller {
         this.container.menu.toggleHelpOverlay()
         return true
       case "movementXUp":
-        cue.rotateAim((flipX ? -delta : delta) * 2, this.container.table)
+        // White Colour fork: the "Invert mouse aim" setting joins ?flip.
+        cue.rotateAim(aimSign(flipX) * delta * 2, this.container.table)
         return true
       case "movementYUp":
         if (!cue.aimInputs?.isDisabled()) {
